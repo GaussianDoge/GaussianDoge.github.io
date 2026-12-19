@@ -1,0 +1,10 @@
+import { useEffect } from "react";
+
+export default function PageMeta({ title, description }) {
+  useEffect(() => {
+    document.title = title;
+    document.querySelector('meta[name="description"]').content = description;
+  }, [title, description]);
+
+  return null;
+}

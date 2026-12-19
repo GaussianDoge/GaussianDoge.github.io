@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="top" x1=".2" y1=".8" x2=".8" y2="0">
+      <stop stop-color="#426096"/>
+      <stop offset="1" stop-color="#a5c5f3"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1=".2" x2="1" y2="1">
+      <stop stop-color="#364e77"/>
+      <stop offset="1" stop-color="#101b33"/>
+    </linearGradient>
+    <radialGradient id="depth" cx=".45" cy=".46" r=".62">
+      <stop offset=".14" stop-color="#070e23" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#070f23" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#070f23" stop-opacity=".88"/>
+    </radialGradient>
+    <pattern id="tracks" width="78" height="42" patternUnits="userSpaceOnUse">
+      <path d="M0 0 78 42M78 0 0 42" fill="none" stroke="#6889bd" stroke-width="1.8"/>
+      <path d="M0 3 78 45M78 3 0 45" fill="none" stroke="#334669" stroke-width=".8"/>
+      <circle cx="39" cy="21" r="3.2" fill="#cfe9ff"/>
+    </pattern>
+    <g id="cell" stroke-linejoin="round">
+      <path fill="#071126" d="M0-15 28 0 0 15-28 0Z"/>
+      <path fill="url(#side)" d="M-25-14 0-.4v13.8L-25 0Z"/>
+      <path fill="#192c50" d="M25-14 0-.4v13.8L25 0Z"/>
+      <path fill="url(#top)" stroke="#ccdeff" stroke-width=".8" d="M0-27.5 25-14 0-.5-25-14Z"/>
+      <path fill="none" stroke="#8eafdb" d="M0-.5v13"/>
+      <path fill="none" stroke="#101f3a" stroke-width="1.5" d="m-25-4 25 13.5L25-4"/>
+    </g>
+    <g id="row">
+      <use xlink:href="#cell"/>
+      <use xlink:href="#cell" x="39" y="21"/>
+      <use xlink:href="#cell" x="78" y="42"/>
+      <use xlink:href="#cell" x="117" y="63"/>
+      <use xlink:href="#cell" x="156" y="84"/>
+      <use xlink:href="#cell" x="195" y="105"/>
+      <use xlink:href="#cell" x="234" y="126"/>
+      <use xlink:href="#cell" x="273" y="147"/>
+    </g>
+  </defs>
+  <path fill="#122240" d="M0 0h640v360H0z"/>
+  <g transform="translate(320 43) rotate(-8)">
+    <rect x="-400" y="-150" width="800" height="600" fill="url(#tracks)"/>
+    <use xlink:href="#row"/>
+    <use xlink:href="#row" x="-39" y="21"/>
+    <use xlink:href="#row" x="-78" y="42"/>
+    <use xlink:href="#row" x="-117" y="63"/>
+    <use xlink:href="#row" x="-156" y="84"/>
+    <use xlink:href="#row" x="-195" y="105"/>
+    <use xlink:href="#row" x="-234" y="126"/>
+    <use xlink:href="#row" x="-273" y="147"/>
+  </g>
+  <path fill="url(#depth)" d="M0 0h640v360H0z"/>
+</svg>

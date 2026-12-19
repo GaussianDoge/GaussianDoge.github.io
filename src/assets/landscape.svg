@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 180" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#273451"/>
+      <stop offset=".35" stop-color="#988797"/>
+      <stop offset=".68" stop-color="#f1bc97"/>
+    </linearGradient>
+    <path id="pine" d="M-2 0v-9h-10v-3h3v-4h3v-4h-4v-3h3v-4h3v-3h-3v-3h3v-6h2v-6h4v6h2v6h3v3H4v3h3v4h3v3H6v4h3v4h3v3H2v9Z"/>
+    <g id="grove">
+      <use xlink:href="#pine" x="0"/>
+      <use xlink:href="#pine" x="15" y="7"/>
+      <use xlink:href="#pine" x="29" y="-6"/>
+      <use xlink:href="#pine" x="48"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h320v180H0z"/>
+  <path stroke="#f6e7d6" stroke-width="1.5" d="M16 26h2m17-7h1m7 28h1m31-17h1m20-21h2m25 30h1m11 19h1m65-36h1m37 3h2m3 31h1m34-38h1m28 25h1M165 14h1M66 70h1m128-8h1m79 4h2"/>
+  <path fill="#fff0d0" d="M156 36h8v2h4v3h3v4h2v8h-2v4h-3v3h-4v2h-8v-2h-4v-3h-3v-4h-2v-8h2v-4h3v-3h4Z"/>
+  <path fill="#60688a" d="M0 80h21V66h10V55h10v9h8v9h7v8h9v6h10v9h46v-8h11v-8h8v-6h9v6h7v8h8v8h13v7h17V93h10V83h9V72h9v10h6v7h18V71h10V59h10V48h9v9h10v9h8v9h27v79H0Z"/>
+  <path fill="#38476b" d="M0 93h52v9h24V91h10V81h9V71h10v9h7v8h9v12h8v12h64v-10h28V87h13V75h8v-7h9v9h10v10h10v11h49v67H0Z"/>
+  <path fill="#879dbc" d="M0 119h320v61H0z"/>
+  <path stroke="#f6d0af" stroke-width="2" d="M149 121h20m-16 4h27m-40 4h33m-12 5h24m-56 4h36m-18 6h41m-50 6h13m3 0h13m-37 7h46m-25 7h32"/>
+  <g fill="#24314e">
+    <use xlink:href="#grove" transform="translate(19 131) scale(1.4)"/>
+    <use xlink:href="#grove" transform="translate(83 134) scale(.7)"/>
+    <use xlink:href="#grove" transform="translate(210 137) scale(.9)"/>
+    <use xlink:href="#grove" transform="translate(260 130) scale(1.6)"/>
+    <path d="M0 117h86v10h36v9h18v4H0Zm320 0h-67v9h-42v5h-19v6h128Z"/>
+  </g>
+  <g fill="#10192e">
+    <use xlink:href="#grove" transform="translate(-17 156) scale(2.3)"/>
+    <use xlink:href="#grove" transform="translate(235 155) scale(1.9)"/>
+    <use xlink:href="#pine" transform="translate(308 157) scale(3.2)"/>
+    <path d="M0 147h100v9h19v8h23v8h56v-8h21v-7h24v-9h77v32H0Z"/>
+  </g>
+</svg>

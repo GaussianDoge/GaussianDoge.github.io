@@ -1,290 +1,132 @@
-import { useEffect } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import PidDemo from "../components/PidDemo";
-import { getProjectBySlug } from "../data/projects";
+import { Arrow } from "../components/Icons";
+import PageMeta from "../components/PageMeta";
+import { ProjectCover } from "../components/ProjectGrid";
+import { projects, projectCategories } from "../data/projects";
+import NotFoundPage from "./NotFoundPage";
 
-const resolveAsset = (path) =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+const asset = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
 
-const resultEvidenceIds = {
-  "ooo-processor": ["overall-simulation"],
-  semg: ["results-table"],
-};
-
-function setDescription(content) {
-  let description = document.querySelector('meta[name="description"]');
-  if (!description) {
-    description = document.createElement("meta");
-    description.name = "description";
-    document.head.append(description);
-  }
-  description.content = content;
-}
-
-function ProjectIntroduction({ paragraphs }) {
+function ProjectDemo({ project }) {
+  const [playing, setPlaying] = useState(false);
+  const { file, poster, alt, width, height } = project.demo;
   return (
-    <div className="detail-copy">
-      {paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </div>
+    <figure className="demo">
+      <button type="button" onClick={() => setPlaying(!playing)}>
+        {playing || poster ? (
+          <img src={asset(playing ? file : poster)} width={width} height={height} alt={alt} loading="lazy" />
+        ) : (
+          <ProjectCover project={project} />
+        )}
+        <span className="demo-label">{playing ? "Stop demo" : "Play demo"}</span>
+      </button>
+    </figure>
   );
 }
 
-function TapeoutHeroGallery({ evidence }) {
-  const images = evidence.filter((item) => item.type === "image");
-
+function ProjectFigures({ project }) {
+  const { figures, demo } = project;
   return (
-    <div className="tapeout-hero-gallery" aria-label="Tapeout project artifacts">
-      {images.map((item, index) => (
-        <figure className="tapeout-hero-card" key={item.id}>
-          <a
-            href={resolveAsset(item.path)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Open ${item.title.toLowerCase()} at full size`}
-          >
-            <img
-              src={resolveAsset(item.path)}
-              width={item.width}
-              height={item.height}
-              alt={item.alt}
-              fetchPriority={index === 0 ? "high" : "auto"}
-              decoding="async"
-            />
+    <section className={`gallery gallery-${project.slug}`} aria-label="Project photos and figures">
+      {demo && <ProjectDemo key={project.slug} project={project} />}
+      {figures?.map(({ file, title, alt, width, height, wide }) => (
+        <figure key={file} className={wide ? "wide" : undefined}>
+          <a href={asset(file)} target="_blank" rel="noreferrer" aria-label={`Open ${title} at full size`}>
+            <img src={asset(file)} width={width} height={height} alt={alt} loading="lazy" />
+            <span>{title} <Arrow /></span>
           </a>
-          <figcaption>
-            <span>{item.title}</span>
-            <span aria-hidden="true">↗</span>
-          </figcaption>
         </figure>
       ))}
-    </div>
-  );
-}
-
-function HeroAside({ project }) {
-  if (project.slug === "pid-car") {
-    return <PidDemo />;
-  }
-
-  if (project.slug === "vector-cpu") {
-    return <TapeoutHeroGallery evidence={project.evidence} />;
-  }
-
-  const heroEvidence = project.evidence.find((item) => item.type === "image");
-  if (heroEvidence) {
-    const visualClass = [
-      "detail-visual",
-      project.slug === "vector-cpu" ? "dark" : "light",
-    ].join(" ");
-    return (
-      <figure className={visualClass}>
-        <a
-          href={resolveAsset(heroEvidence.path)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open ${heroEvidence.title.toLowerCase()} at full size`}
-        >
-          <img
-            src={resolveAsset(heroEvidence.path)}
-            width={heroEvidence.width}
-            height={heroEvidence.height}
-            alt={heroEvidence.alt}
-            fetchPriority="high"
-            decoding="async"
-          />
-        </a>
-        <figcaption>
-          <span>{heroEvidence.title}</span>
-          <span>Open full resolution ↗</span>
-        </figcaption>
-      </figure>
-    );
-  }
-
-  return (
-    <aside className="project-summary-panel" aria-label={`${project.title} summary`}>
-      <span>{project.category}</span>
-      <strong>{project.focus}</strong>
-      <p>{project.technologies.join(" · ")}</p>
-    </aside>
-  );
-}
-
-function SelectedResults({ project }) {
-  const evidenceIds = resultEvidenceIds[project.slug];
-  if (!evidenceIds) {
-    return null;
-  }
-
-  const resultEvidence = evidenceIds
-    .map((id) => project.evidence.find((item) => item.id === id))
-    .filter(Boolean);
-  const resultMetrics =
-    project.slug === "ooo-processor"
-      ? project.results.metrics.slice(0, 1)
-      : project.results.metrics;
-
-  return (
-    <section
-      className="project-results-section"
-      aria-labelledby={`${project.slug}-results-title`}
-    >
-      <div className="wrap">
-        <div className="project-results-head">
-          <div>
-            <p className="eyebrow">SELECTED RESULTS</p>
-            <h2 id={`${project.slug}-results-title`}>{project.results.heading}</h2>
-          </div>
-          <div
-            className={`compact-result-metrics${resultMetrics.length === 1 ? " single" : ""}`}
-            aria-label="Selected project metrics"
-          >
-            {resultMetrics.map((metric) => (
-              <div key={`${metric.value}-${metric.label}`}>
-                <strong>{metric.value}</strong>
-                <span>{metric.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className={`result-gallery${resultEvidence.length === 1 ? " single" : ""}`}>
-          {resultEvidence.map((item) => (
-            <figure className="result-card" key={item.id}>
-              <a
-                href={resolveAsset(item.path)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${item.title.toLowerCase()} at full size`}
-              >
-                <img
-                  src={resolveAsset(item.path)}
-                  width={item.width}
-                  height={item.height}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <figcaption>
-                <strong>{item.title}</strong>
-                <span>{item.caption}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
     </section>
+  );
+}
+
+function ResultTable({ table, heading }) {
+  return (
+    <table aria-label={heading}>
+      <thead>
+        <tr>{table.headers.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([label, ...values]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            {values.map((value, index) => <td key={table.headers[index + 1]}>{value}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
-  const project = getProjectBySlug(slug);
+  const index = projects.findIndex((project) => project.slug === slug);
+  if (index < 0) return <NotFoundPage />;
 
-  useEffect(() => {
-    if (project) {
-      document.title = `${project.title} — Zhengwen Tang`;
-      setDescription(`${project.title} case study by Zhengwen Tang. ${project.lead}`);
-    } else {
-      document.title = "Project not found — Zhengwen Tang";
-      setDescription("The requested project could not be found in Zhengwen Tang’s portfolio.");
-    }
-  }, [project]);
-
-  if (!project) {
-    return (
-      <main className="page-intro wrap" id="main">
-        <p className="eyebrow">PROJECT DIRECTORY</p>
-        <h1>Project not found.</h1>
-        <p>
-          This case study is unavailable. <Link to="/projects">Browse all projects →</Link>
-        </p>
-      </main>
-    );
-  }
-
-  const previousProject = getProjectBySlug(project.previousSlug);
-  const nextProject = getProjectBySlug(project.nextSlug);
+  const project = projects[index];
+  const category = projectCategories.find(({ id }) => id === project.categoryId);
+  const previous = projects.at(index - 1);
+  const next = projects[(index + 1) % projects.length];
 
   return (
-    <main className="project-page" id="main">
-      <section className="project-hero wrap" aria-labelledby="project-title">
-        <nav className="breadcrumb" aria-label="Breadcrumb">
-          <ol>
-            <li>
-              <Link to="/">Home</Link>
-            </li>
-            <li>
-              <Link to="/projects">Projects</Link>
-            </li>
-            <li>
-              <Link to={`/projects?section=${project.categoryId}`}>{project.category}</Link>
-            </li>
-            <li aria-current="page">{project.shortTitle}</li>
-          </ol>
-        </nav>
+    <main className="detail wrap">
+      <PageMeta title={`${project.title} — Zhengwen Tang`} description={project.summary} />
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <Link to="/projects"><Arrow direction="left" /> Projects</Link>
+        <span aria-hidden="true">/</span>
+        <Link to={`/projects?section=${category.id}`}>{category.label}</Link>
+      </nav>
 
-        <div className="detail-hero-grid">
-          <div className="detail-header">
-            <p className="eyebrow">{project.eyebrow}</p>
-            <h1 id="project-title">{project.title}</h1>
-            <p className="detail-lead">{project.lead}</p>
-            {project.externalActions.length > 0 && (
-              <div className="detail-actions">
-                {project.externalActions.map((action) => (
-                  <a
-                    href={action.href}
-                    key={action.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {action.label} ↗
-                  </a>
-                ))}
+      <header className="detail-header">
+        <h1>{project.title}</h1>
+        <p className="byline">{project.context} · {project.date}</p>
+        <p className="lead">{project.lead}</p>
+        <ul className="tech-list" aria-label="Technologies">
+          {project.technologies.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+        {(project.report || project.links) && (
+          <div className="actions">
+            {project.report && (
+              <>
+                <a href={asset(project.report)} target="_blank" rel="noreferrer">Read report <Arrow /></a>
+                <a href={asset(project.report)} download>Download PDF <Arrow direction="down" /></a>
+              </>
+            )}
+            {project.links?.map(({ label, href }) => (
+              <a key={href} href={href} target="_blank" rel="noreferrer">{label} <Arrow /></a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {project.sections.map(({ heading, paragraphs, code, output, table }) => (
+        <section className="detail-section" key={heading}>
+          <h2>{heading}</h2>
+          <div className="detail-body">
+            {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {code && (
+              <div className="code-example">
+                <pre><code>{code}</code></pre>
+                {output && <div className="code-output">Output <samp>{output}</samp></div>}
               </div>
             )}
-            <ul className="detail-tags" aria-label="Technologies">
-              {project.technologies.map((technology) => (
-                <li key={technology}>{technology}</li>
-              ))}
-            </ul>
-            <dl className="fact-grid">
-              <div>
-                <dt>Context</dt>
-                <dd>{project.context}</dd>
-              </div>
-              <div>
-                <dt>Period</dt>
-                <dd>{project.date}</dd>
-              </div>
-            </dl>
+            {table && <ResultTable table={table} heading={heading} />}
           </div>
-          <HeroAside project={project} />
-        </div>
-      </section>
+        </section>
+      ))}
 
-      <section className="detail-section" aria-labelledby="overview-title">
-        <div className="wrap detail-layout">
-          <div className="detail-section-title">
-            <p className="eyebrow">PROJECT INTRODUCTION</p>
-            <h2 id="overview-title">{project.overview.heading}</h2>
-          </div>
-          <ProjectIntroduction paragraphs={project.overview.paragraphs} />
-        </div>
-      </section>
+      {(project.figures || project.demo) && <ProjectFigures project={project} />}
 
-      <SelectedResults project={project} />
-
-      <nav className="project-pager wrap" aria-label="Project navigation">
-        <Link to={`/projects/${previousProject.slug}`}>
-          <span>← Previous project</span>
-          <strong>{previousProject.title}</strong>
+      <nav className="pager" aria-label="Project navigation">
+        <Link to={`/projects/${previous.slug}`}>
+          <span><Arrow direction="left" /> Previous project</span>
+          {previous.title}
         </Link>
-        <Link to={`/projects/${nextProject.slug}`}>
-          <span>Next project →</span>
-          <strong>{nextProject.title}</strong>
+        <Link to={`/projects/${next.slug}`}>
+          <span>Next project <Arrow direction="right" /></span>
+          {next.title}
         </Link>
       </nav>
     </main>
